@@ -238,6 +238,8 @@ footer button{background:none;border:0;color:#E9D29A;text-decoration:underline;f
 body.locked .fab{display:none}
 .mus{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--gold);background:var(--mar);color:#F2D98C;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px #4e091440;padding:0}
 .mus svg{width:22px;height:22px}
+.mus.nudge{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 10px #DDBB6666}}
 body.locked .mus{display:none}
 
 @media(prefers-reduced-motion:reduce){body.closed main{transform:none}*{animation:none!important;transition-duration:.01s!important}html{scroll-behavior:auto}}
@@ -403,7 +405,7 @@ body.locked .mus{display:none}
 <button type="button" id="replay">Replay the doors</button>
 </footer>
 <a class="btn solid fab" href="#rsvp">RSVP</a>
-<audio id="bgm" src="music.mp3?v=flute1" loop preload="auto"></audio>
+<audio id="bgm" playsinline src="music.mp3?v=flute1" loop preload="auto"></audio>
 <button type="button" class="mus" id="mus" aria-label="Pause music" aria-pressed="true"></button>
 
 <script>
@@ -419,8 +421,9 @@ const bgm=$("#bgm"),mus=$("#mus");let musicOn=true;
 const ICON_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>';
 const ICON_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3Zm16.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4Z"/></svg>';
 function fadeTo(v,ms){const s0=bgm.volume,t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/ms);try{bgm.volume=s0+(v-s0)*k}catch(e){}if(k<1)requestAnimationFrame(st);else if(v===0)bgm.pause()};requestAnimationFrame(st)}
-function startMusic(){if(!musicOn)return;try{bgm.volume=0;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});fadeTo(.55,2500)}catch(e){}}
-function setMus(on){musicOn=on;mus.innerHTML=on?ICON_ON:ICON_OFF;mus.setAttribute("aria-pressed",String(on));mus.setAttribute("aria-label",on?"Pause music":"Play music");if(on){const p=bgm.play();if(p&&p.catch)p.catch(()=>{});fadeTo(.55,800)}else fadeTo(0,500)}
+function startMusic(){if(!musicOn||!bgm.paused)return;try{try{bgm.volume=0}catch(e){}const p=bgm.play();if(p&&p.then){p.then(()=>{mus.classList.remove("nudge");fadeTo(.55,2500)}).catch(()=>{mus.classList.add("nudge")})}else fadeTo(.55,2500)}catch(e){mus.classList.add("nudge")}}
+["touchend","click","pointerup","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(opened&&musicOn&&bgm.paused)startMusic()},{capture:true,passive:true}));
+function setMus(on){musicOn=on;mus.classList.remove("nudge");mus.innerHTML=on?ICON_ON:ICON_OFF;mus.setAttribute("aria-pressed",String(on));mus.setAttribute("aria-label",on?"Pause music":"Play music");if(on){const p=bgm.play();if(p&&p.catch)p.catch(()=>{});fadeTo(.55,800)}else fadeTo(0,500)}
 mus.innerHTML=ICON_ON;mus.addEventListener("click",()=>setMus(!musicOn));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)bgm.pause();else if(musicOn&&!document.body.classList.contains("locked")){const p=bgm.play();if(p&&p.catch)p.catch(()=>{})}});
 
@@ -460,10 +463,12 @@ const gate=$("#gate"),tas=$("#tassel");
 function chime(){try{const C=new (window.AudioContext||window.webkitAudioContext)(),t=C.currentTime,g=C.createGain();g.connect(C.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);[[784,1],[1568,.45],[2350,.25],[3136,.12]].forEach(([f,a])=>{const o=C.createOscillator(),og=C.createGain();o.frequency.value=f;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+3.3)})}catch(e){}}
 function petals(){if(reduce)return;const box=$("#petals"),cs=["#E8890C","#F4B41A","#F7C948","#C2185B","#E35D6A","#FFFFFF"];for(let i=0;i<42;i++){const p=document.createElement("span");p.className="petal";p.style.left=Math.random()*100+"vw";p.style.background=cs[i%cs.length];p.style.animationDuration=4+Math.random()*3+"s";p.style.animationDelay=.5+Math.random()*1.8+"s";p.style.setProperty("--dx",(Math.random()*120-60)+"px");p.style.setProperty("--r",(Math.random()*720-360)+"deg");box.appendChild(p)}setTimeout(()=>box.innerHTML="",9000)}
 let opened=false;
-function openGate(){if(opened)return;opened=true;chime();startMusic();tas.classList.add("pulled");tas.style.transform="translateY(46px)";setTimeout(()=>{tas.style.transform="";gate.classList.add("open");document.body.classList.remove("closed");petals()},reduce?0:380);setTimeout(()=>{gate.hidden=true;document.body.classList.remove("locked")},reduce?700:3200)}
+function openGate(){if(opened)return;opened=true;startMusic();chime();tas.classList.add("pulled");tas.style.transform="translateY(46px)";setTimeout(()=>{tas.style.transform="";gate.classList.add("open");document.body.classList.remove("closed");petals()},reduce?0:380);setTimeout(()=>{gate.hidden=true;document.body.classList.remove("locked")},reduce?700:3200)}
 let sy=null;
 tas.addEventListener("pointerdown",e=>{sy=e.clientY;tas.classList.add("pulled");try{tas.setPointerCapture(e.pointerId)}catch(_){}});
 tas.addEventListener("pointermove",e=>{if(sy==null)return;const d=Math.max(0,Math.min(90,e.clientY-sy));tas.style.transform=`translateY(${d}px)`});
+tas.addEventListener("touchend",()=>{openGate()},{passive:true});
+tas.addEventListener("click",()=>openGate());
 tas.addEventListener("pointerup",()=>{sy=null;openGate()});
 tas.addEventListener("pointercancel",()=>{sy=null;tas.style.transform=""});
 tas.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();openGate()}});
