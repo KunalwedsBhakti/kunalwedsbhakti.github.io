@@ -464,7 +464,7 @@ tick();const timer=setInterval(tick,1000);
 
 /* events */
 const EV=[
-{id:"lagan",chip:"Lagan",day:"Sun, 24 Jan",kick:"The wedding ceremony",title:"Lagan",blurb:"Under the warm, golden glow of the midday sun, a lifetime of laughter and love begins. Join us as we celebrate our precious day.",date:"Sunday, 24 January 2027",times:[["9:00 AM","Baraat"],["10:00 AM","Hast Melap"],["12:30 PM","Lunch"]],venue:"Hotel Sai Palace Grand",addr:"Malad (West), Mumbai 400 064",area:"Malad West",q:"Hotel Sai Palace Grand Malad West Mumbai",dress:["Indian traditional"],sw:["#9E1B32","#D9B65E","#E8890C"],cal:["20270124T033000Z","20270124T090000Z"]},
+{id:"lagan",chip:"Lagan",day:"Sun, 24 Jan",kick:"The wedding ceremony",title:"Lagan",blurb:"Under the warm, golden glow of the midday sun, a lifetime of laughter and love begins. Join us as we celebrate our precious day.",date:"Sunday, 24 January 2027",times:[["9:00 AM","Baraat"],["10:00 AM","Hast Melap"],["12:30 PM","Lunch"]],venue:"Hotel Sai Palace Grand",addr:"Malad (West), Mumbai 400 064",area:"Malad West",q:"Hotel Sai Palace Grand Malad West Mumbai",dress:["Indian traditional"],sw:[],cal:["20270124T033000Z","20270124T090000Z"]},
 {id:"soiree",chip:"Wedding Soirée",day:"Mon, 25 Jan",kick:"An evening of sparkle & celebration",title:"Wedding Soirée",blurb:"The vows are taken and forever has begun, but the celebrations are far from done. Join us to raise a toast to Kunal & Bhakti and their happily ever after.",date:"Monday, 25 January 2027",times:[["7:00 PM","Soirée, onwards"]],venue:"The Ballroom by Butterfly High",addr:"Windsor Corporate Park 1, Andheri Link Road, Oshiwara, Andheri (West), Mumbai 400 102",area:"Andheri West",q:"The Ballroom by Butterfly High Windsor Corporate Park Oshiwara Andheri West Mumbai",dress:["Midnight & gold","Ladies: shimmer in gold","Gentlemen: suit up in dark elegance"],sw:["#0F1B3D","#C9A24B"],cal:["20270125T133000Z","20270125T180000Z"]}
 ];
 const enc=encodeURIComponent;
@@ -539,7 +539,7 @@ tabs.querySelectorAll(".tab").forEach((t,j)=>{t.setAttribute("aria-selected",j==
 card.setAttribute("aria-labelledby","tab-"+e.id);
 card.innerHTML=`<div class="scene" aria-hidden="true">${SC[e.id]()}</div><div class="ehead"><p class="kick">${e.kick}</p><h3>${e.title}</h3><p class="blurb">${e.blurb}</p><p class="when">${e.date}</p><ul class="times">${e.times.map(([t,w])=>`<li><span class="t">${t}</span><span>${w}</span></li>`).join("")}</ul></div>
 <div class="eside"><div><p class="lab">Venue</p><p class="vn">${e.venue}</p><p class="addr">${e.addr}</p></div>
-${e.dress?`<div class="dress"><p class="lab">Dress code</p><div class="sw">${e.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</div>${e.dress.map(d=>`<p>${d}</p>`).join("")}</div>`:""}
+${e.dress?`<div class="dress"><p class="lab">Dress code</p>${e.sw.length?`<div class="sw">${e.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`:""}${e.dress.map(d=>`<p>${d}</p>`).join("")}</div>`:""}
 <div class="acts"><a class="btn solid" href="${mapU(e)}" target="_blank" rel="noopener">${pin}Directions</a></div>
 <div><p class="lab">${calI.replace('<svg','<svg class="ci"')} Add to your calendar</p><div class="calrow"><a class="btn sm" href="${calU(e)}" target="_blank" rel="noopener">Google</a><button type="button" class="btn sm" data-ics="${i}">Apple</button><button type="button" class="btn sm" data-ics="${i}">Samsung</button></div><p class="msg calmsg" role="status"></p></div></div>`;
 card.classList.remove("swap");void card.offsetWidth;card.classList.add("swap");
