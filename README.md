@@ -4,3 +4,4 @@ Wedding invitation website.
 
 - Full invitation: https://kunalwedsbhakti.github.io/
 - Lagan & Soirée: https://kunalwedsbhakti.github.io/lagan/
+- Lagan only: https://kunalwedsbhakti.github.io/wedding/
